@@ -20,3 +20,5 @@ python checker.py
 ```
 
 이 저장소는 실습용으로 fork한 저장소입니다.
+
+원본 저장소: acy-uegine/sensor-alert-checker

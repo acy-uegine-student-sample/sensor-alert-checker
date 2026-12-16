@@ -1,4 +1,4 @@
-# sensor-alert-checker
+# sensor-alert-checker (내 실습)
 
 센서 기록(`sensor_log.csv`)을 읽어서 온도가 기준값 55도를 넘은 기록을 찾고, 몇 번 넘었는지 세는 파이썬 프로그램입니다.
 파이썬 기본 기능만 씁니다. 따로 설치할 것은 없습니다.

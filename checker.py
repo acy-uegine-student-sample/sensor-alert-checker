@@ -6,9 +6,14 @@ with open("sensor_log.csv", newline="", encoding="utf-8") as file:
     reader = csv.DictReader(file)
     exceeded = []
     max_temperature_row = None
+    total_temperature = 0.0
+    record_count = 0
 
     for row in reader:
         temperature = float(row["온도"])
+        total_temperature += temperature
+        record_count += 1
+
         if (
             max_temperature_row is None
             or temperature > float(max_temperature_row["온도"])
@@ -31,3 +36,4 @@ if max_temperature_row is not None:
         f'최고 온도: {max_temperature_row["시간"]} '
         f'{float(max_temperature_row["온도"]):.1f}도'
     )
+    print(f"평균 온도: {total_temperature / record_count:.1f}도")

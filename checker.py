@@ -27,7 +27,7 @@ print(f"기준값({THRESHOLD}도) 초과 기록:")
 if exceeded:
     for row in exceeded:
         difference = float(row["온도"]) - THRESHOLD
-        print(f'{row["시간"]}: {row["온도"]}도 ({difference:.1f}도 초과)')
+        print(f'{row["시간"]}: {row["온도"]}도 ({difference:+.1f}도)')
 else:
     print("없음")
 

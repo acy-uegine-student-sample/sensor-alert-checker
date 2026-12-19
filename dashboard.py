@@ -2,10 +2,12 @@ import csv
 
 CSV_FILE = "sensor_log.csv"
 THRESHOLD = 58
+BAR_BASE_TEMPERATURE = 45
 
 
 def main():
     temperatures = []
+    records = []
     highest_row = None
     exceeded_count = 0
 
@@ -19,6 +21,7 @@ def main():
 
             temperature = float(temperature_text)
             temperatures.append(temperature)
+            records.append((row["시간"], temperature))
 
             if highest_row is None or temperature > float(highest_row["온도"]):
                 highest_row = row
@@ -43,6 +46,12 @@ def main():
         print("가장 높은 온도: 기록 없음")
 
     print(f"기준값({THRESHOLD}도) 초과 횟수: {exceeded_count}회")
+
+    print("시간 온도 막대:")
+    for time, temperature in sorted(records, key=lambda record: record[0]):
+        bar_length = max(0, int(temperature) - BAR_BASE_TEMPERATURE)
+        alert_label = " 경보" if temperature > THRESHOLD else ""
+        print(f"{time} {temperature:.1f}도 {'■' * bar_length}{alert_label}")
 
 
 if __name__ == "__main__":

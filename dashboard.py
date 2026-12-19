@@ -28,12 +28,15 @@ def build_report(records, temperatures, highest_row, exceeded_count):
 
     chart_items = []
     table_rows = []
-    max_temperature = max(temperatures) if temperatures else 1
+    chart_max_temperature = max(max(temperatures), THRESHOLD) if temperatures else THRESHOLD
+    chart_range = max(1.0, chart_max_temperature - BAR_BASE_TEMPERATURE)
+    threshold_position = (THRESHOLD - BAR_BASE_TEMPERATURE) / chart_range * 100
+    threshold_line_top = 30 + (1 - threshold_position / 100) * 170
 
     for time, temperature in records:
         safe_time = html.escape(str(time), quote=True)
         safe_temperature = f"{temperature:.1f}"
-        bar_height = max(3, temperature / max_temperature * 100)
+        bar_height = max(0, min(100, (temperature - BAR_BASE_TEMPERATURE) / chart_range * 100))
         bar_class = "bar alert" if temperature > THRESHOLD else "bar"
 
         chart_items.append(
@@ -140,6 +143,7 @@ def build_report(records, temperatures, highest_row, exceeded_count):
       display: flex;
       align-items: stretch;
       gap: 10px;
+      position: relative;
       min-height: 245px;
       overflow-x: auto;
       padding: 8px 4px 0;
@@ -163,11 +167,31 @@ def build_report(records, temperatures, highest_row, exceeded_count):
     }}
     .bar {{
       width: min(34px, 72%);
-      min-height: 4px;
+      min-height: 0;
       border-radius: 7px 7px 0 0;
       background: var(--blue);
     }}
     .bar.alert {{ background: var(--red); }}
+    .threshold-line {{
+      position: absolute;
+      z-index: 2;
+      left: 4px;
+      right: 4px;
+      height: 0;
+      border-top: 2px dashed var(--red);
+      pointer-events: none;
+    }}
+    .threshold-label {{
+      position: absolute;
+      top: -20px;
+      right: 0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: white;
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 700;
+    }}
     .bar-time {{ margin-top: 9px; color: var(--muted); font-size: 12px; }}
     .legend {{
       display: flex;
@@ -228,6 +252,7 @@ def build_report(records, temperatures, highest_row, exceeded_count):
       <h2>시간별 온도</h2>
       <div class="chart" role="img" aria-label="시간 순서별 온도 막대 그래프">
         {chart_html}
+        <div class="threshold-line" style="top: {threshold_line_top:.1f}px">\n          <span class="threshold-label">58도 기준</span>\n        </div>
       </div>
       <div class="legend">
         <span><i class="dot"></i>정상 (58도 이하)</span>

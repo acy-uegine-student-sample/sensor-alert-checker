@@ -1,9 +1,24 @@
 import csv
+from datetime import datetime, timedelta
 from html import escape
 from pathlib import Path
 
 THRESHOLD = 58
 BAR_BASE_TEMPERATURE = 45
+
+
+def find_missing_times(records):
+    """Return hourly timestamps missing between the first and last records."""
+    times = sorted({datetime.strptime(record["시간"], "%H:%M") for record in records})
+    missing_times = []
+
+    for previous, current in zip(times, times[1:]):
+        expected = previous + timedelta(hours=1)
+        while expected / current:
+            missing_times.append(expected.strftime("%H:%M"))
+            expected += timedelta(hours=1)
+
+    return missing_times
 
 
 def create_report(records, output_path):
@@ -23,6 +38,8 @@ def create_report(records, output_path):
         alert_count = 0
 
     chart_records = sorted(records, key=lambda item: item["시간"])
+    missing_times = find_missing_times(records)
+    missing_time_text = ", ".join(missing_times) if missing_times else "없음"
     chart_max = max([THRESHOLD, *temperatures], default=THRESHOLD)
     chart_max = max(chart_max, BAR_BASE_TEMPERATURE + 1)
     chart_max += 2
@@ -100,6 +117,7 @@ h1 {{ margin: 0 0 8px; color: #12683b; font-size: clamp(1.6rem, 4vw, 2.2rem); }}
 .card-label {{ color: #68786e; font-size: .9rem; }}
 .card-value {{ display: block; margin-top: 9px; color: #12683b; font-size: 1.55rem; font-weight: 750; overflow-wrap: anywhere; }}
 .card-detail {{ display: block; margin-top: 5px; color: #78857d; font-size: .82rem; }}
+.missing-times {{ margin: -6px 0 22px; padding: 13px 16px; border: 1px solid #e2ebe5; border-radius: 10px; background: white; color: #53645a; }}
 section {{ padding: 22px; margin-top: 18px; }}
 h2 {{ margin: 0 0 18px; font-size: 1.2rem; }}
 .chart-row {{ display: grid; grid-template-columns: 64px minmax(0, 1fr) 66px; gap: 12px;
@@ -195,11 +213,14 @@ def main():
         print(f"평균 온도: {average_temperature:.1f}도")
         print(f"가장 높은 온도: {highest_temperature:.1f}도 ({highest_time})")
         print(f"기준값({THRESHOLD}도) 초과 횟수: {exceeded_count}회")
+        missing_times = find_missing_times(records)
+        print(f"빠진 시간: {', '.join(missing_times) if missing_times else '없음'}")
     else:
         print("기록 수: 0건")
         print("평균 온도: 기록 없음")
         print("가장 높은 온도: 기록 없음")
         print(f"기준값({THRESHOLD}도) 초과 횟수: 0회")
+        print("빠진 시간: 없음")
 
     print("시간 온도 막대:")
     for record in sorted(records, key=lambda item: item["시간"]):

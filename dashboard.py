@@ -14,7 +14,7 @@ def find_missing_times(records):
 
     for previous, current in zip(times, times[1:]):
         expected = previous + timedelta(hours=1)
-        while expected / current:
+        while not (expected >= current):
             missing_times.append(expected.strftime("%H:%M"))
             expected += timedelta(hours=1)
 
@@ -168,6 +168,7 @@ footer {{ margin-top: 22px; color: #89958d; text-align: center; font-size: .8rem
   <div class="card"><span class="card-label">가장 높은 온도</span><strong class="card-value">{highest_text}</strong><span class="card-detail">{highest_detail}</span></div>
   <div class="card"><span class="card-label">경보 수</span><strong class="card-value">{alert_count}회</strong><span class="card-detail">{THRESHOLD}°C 초과</span></div>
 </div>
+<p class="missing-times">빠진 시간: {escape(missing_time_text)}</p>
 <section>
   <h2>시간별 온도 그래프</h2>
   {chart_html}

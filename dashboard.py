@@ -14,7 +14,7 @@ def find_missing_times(records):
 
     for previous, current in zip(times, times[1:]):
         expected = previous + timedelta(hours=1)
-        while not (expected >= current):
+        while expected < current:
             missing_times.append(expected.strftime("%H:%M"))
             expected += timedelta(hours=1)
 

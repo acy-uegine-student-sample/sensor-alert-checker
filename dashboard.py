@@ -2,8 +2,9 @@ import csv
 import html
 from pathlib import Path
 
-CSV_FILE = "sensor_log.csv"
-REPORT_FILE = "report.html"
+SCRIPT_DIR = Path(__file__).resolve().parent
+CSV_FILE = SCRIPT_DIR / "sensor_log.csv"
+REPORT_FILE = SCRIPT_DIR / "report.html"
 THRESHOLD = 58
 BAR_BASE_TEMPERATURE = 45
 

@@ -51,7 +51,7 @@ def create_report(records, output_path):
             + "".join(rows)
             + '</div>'
             '<div class="axis"><span>45°C</span>'
-            f'<span>기준값 {THRESHOLD}°C</span><span>{chart_max}°C</span></div>'
+            f'<span class="threshold-label">기준값 {THRESHOLD}°C</span><span>{chart_max}°C</span></div>'
             '<p class="legend"><span class="legend-green"></span> 정상 '
             '<span class="legend-red"></span> 기준값 초과</p>'
         )
@@ -112,8 +112,10 @@ h2 {{ margin: 0 0 18px; font-size: 1.2rem; }}
                  left: {threshold_position:.2f}%; border-left: 2px dashed var(--red); }}
 .bar {{ height: 100%; min-width: 2px; border-radius: 5px; background: var(--green); }}
 .bar.alert {{ background: var(--red); }}
-.axis {{ display: flex; justify-content: space-between; margin: 8px 78px 0 76px;
+.axis {{ position: relative; display: flex; justify-content: space-between; margin: 8px 78px 0 76px;
          color: #78857d; font-size: .78rem; }}
+.axis .threshold-label {{ position: absolute; left: {threshold_position:.2f}%;
+                         transform: translateX(-50%); white-space: nowrap; }}
 .legend {{ display: flex; align-items: center; gap: 7px; margin: 18px 0 0; color: #637168; font-size: .85rem; }}
 .legend-green, .legend-red {{ width: 10px; height: 10px; border-radius: 3px; background: var(--green); }}
 .legend-red {{ margin-left: 12px; background: var(--red); }}
@@ -140,7 +142,7 @@ footer {{ margin-top: 22px; color: #89958d; text-align: center; font-size: .8rem
 <main>
 <header>
   <h1>창원 1공장 온도 상황실</h1>
-  <p class="subtitle">센서 기록을 한눈에 확인하는 실시간 온도 리포트</p>
+  <p class="subtitle">저장된 센서 기록을 한눈에 확인하는 온도 리포트</p>
 </header>
 <div class="cards">
   <div class="card"><span class="card-label">기록 수</span><strong class="card-value">{count}건</strong></div>
